@@ -171,11 +171,17 @@ module ForemanGoogle
       gce_image = client.image(uuid.to_i)
 
       raise ::Foreman::Exception, N_('Missing an image for operating system!') if os_image.nil?
-      if gce_image.nil?
-        raise ::Foreman::Exception, N_("GCE image [#{uuid.to_i}] for #{os_image.name} image not found in the cloud!")
-      end
+      raise gce_image_not_found_error(uuid, os_image) if gce_image.nil?
 
       os_image
+    end
+
+    def gce_image_not_found_error(uuid, os_image)
+      ::Foreman::Exception.new(
+        N_('GCE image [%<image_id>s] for %<name>s image not found in the cloud!'),
+        image_id: uuid.to_i,
+        name: os_image.name
+      )
     end
   end
 end
